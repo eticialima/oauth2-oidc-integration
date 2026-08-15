@@ -83,6 +83,7 @@ DATABASES = {
         'NAME': os.environ.get('DB_NAME', BASE_DIR / 'db.sqlite3'),
         'USER': os.environ.get('DB_USER', ''),
         'PASSWORD': os.environ.get('DB_PASS', ''),
+        'PORT': os.environ.get('DB_PORT', ''),
         'DISABLE_SERVER_SIDE_CURSORS': True,
     }
 }
@@ -111,6 +112,7 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 STATIC_URL = '/static/'
+MEDIA_URL = '/media/'
 MEDIA_ROOT = '/vol/web/media'
 STATIC_ROOT = '/vol/web/static'
 
@@ -131,8 +133,18 @@ REST_FRAMEWORK = {
 
 # Keycloak Configuration
 KEYCLOAK_SERVER_URL = os.environ.get('KEYCLOAK_SERVER_URL', 'http://localhost:8080')
+KEYCLOAK_INTERNAL_URL = os.environ.get('KEYCLOAK_INTERNAL_URL', KEYCLOAK_SERVER_URL)
 KEYCLOAK_REALM = os.environ.get('KEYCLOAK_REALM', 'master')
 KEYCLOAK_CLIENT_ID = os.environ.get('KEYCLOAK_CLIENT_ID', 'webapp-client')
+KEYCLOAK_AUDIENCE = os.environ.get('KEYCLOAK_AUDIENCE', 'account')
+KEYCLOAK_ISSUER = os.environ.get(
+    'KEYCLOAK_ISSUER',
+    f'{KEYCLOAK_SERVER_URL}/realms/{KEYCLOAK_REALM}'
+)
+KEYCLOAK_JWKS_URL = os.environ.get(
+    'KEYCLOAK_JWKS_URL',
+    f'{KEYCLOAK_INTERNAL_URL}/realms/{KEYCLOAK_REALM}/protocol/openid-connect/certs'
+)
 
 # JWT Configuration for Keycloak integration
 SIMPLE_JWT = {
@@ -144,9 +156,9 @@ SIMPLE_JWT = {
     
     'ALGORITHM': 'RS256',
     'VERIFYING_KEY': None,
-    'AUDIENCE': 'account',  # Keycloak default audience
-    'ISSUER': f'{KEYCLOAK_SERVER_URL}/realms/{KEYCLOAK_REALM}',
-    'JWK_URL': f'{KEYCLOAK_SERVER_URL}/realms/{KEYCLOAK_REALM}/protocol/openid-connect/certs',
+    'AUDIENCE': KEYCLOAK_AUDIENCE,
+    'ISSUER': KEYCLOAK_ISSUER,
+    'JWK_URL': KEYCLOAK_JWKS_URL,
     'LEEWAY': 10,
     
     'AUTH_HEADER_TYPES': ('Bearer',),
@@ -164,8 +176,12 @@ SIMPLE_JWT = {
 
 # CORS Configuration
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:4200",
-    "http://127.0.0.1:4200",
+    origin.strip()
+    for origin in os.environ.get(
+        'CORS_ALLOWED_ORIGINS',
+        'http://localhost:4200,http://127.0.0.1:4200'
+    ).split(',')
+    if origin.strip()
 ]
 
 CORS_ALLOW_CREDENTIALS = True

@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 from django.contrib.auth.models import User
+from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
 
 logger = logging.getLogger(__name__)
@@ -107,7 +108,7 @@ def health_check(request):
         "status": "healthy",
         "message": "API is running and authentication is working",
         "authenticated_user": request.user.username,
-        "timestamp": "2025-01-01T12:52:46-03:00"
+        "timestamp": timezone.now().isoformat()
     })
 
 
@@ -121,5 +122,5 @@ def public_health_check(request):
         "status": "healthy",
         "message": "API is running",
         "public_access": True,
-        "timestamp": "2025-01-01T10:03:17-03:00"
+        "timestamp": timezone.now().isoformat()
     })

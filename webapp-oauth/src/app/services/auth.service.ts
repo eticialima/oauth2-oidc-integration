@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { OAuthService, AuthConfig } from 'angular-oauth2-oidc';
-import { Router } from '@angular/router';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
@@ -9,11 +8,14 @@ import { environment } from '../../environments/environment';
 })
 export class AuthService {
   private isAuthenticatedSubject = new BehaviorSubject<boolean>(false);
+  private isReadySubject = new BehaviorSubject<boolean>(false);
   public isAuthenticated$: Observable<boolean> = this.isAuthenticatedSubject.asObservable();
+  public isReady$: Observable<boolean> = this.isReadySubject.asObservable();
 
   private authConfig: AuthConfig = {
     issuer: environment.keycloak.issuer,
     redirectUri: environment.keycloak.redirectUri,
+    postLogoutRedirectUri: environment.keycloak.postLogoutRedirectUri,
     clientId: environment.keycloak.clientId,
     responseType: environment.keycloak.responseType,
     scope: environment.keycloak.scope,
@@ -21,106 +23,62 @@ export class AuthService {
     requireHttps: environment.keycloak.requireHttps
   };
 
-  constructor(
-    private oauthService: OAuthService,
-    private router: Router
-  ) {
-    console.log('🔧 AuthService: Inicializando serviço de autenticação');
+  constructor(private oauthService: OAuthService) {
     this.configureOAuth();
   }
 
   private configureOAuth() {
-    console.log('⚙️ AuthService: Configurando OAuth com:', {
-      issuer: this.authConfig.issuer,
-      clientId: this.authConfig.clientId,
-      redirectUri: this.authConfig.redirectUri,
-      scope: this.authConfig.scope
-    });
-    
     this.oauthService.configure(this.authConfig);
-    
-    console.log('🔍 AuthService: Carregando discovery document e tentando login...');
-    this.oauthService.loadDiscoveryDocumentAndTryLogin().then((result) => {
-      console.log('📄 AuthService: Discovery document carregado, resultado:', result);
-      
-      if (this.oauthService.hasValidAccessToken()) {
-        console.log('✅ AuthService: Token válido encontrado!');
-        console.log('🎫 Token:', this.oauthService.getAccessToken().substring(0, 50) + '...');
-        console.log('👤 Claims do usuário:', this.oauthService.getIdentityClaims());
-        this.isAuthenticatedSubject.next(true);
-      } else {
-        console.log('❌ AuthService: Nenhum token válido encontrado');
-        this.isAuthenticatedSubject.next(false);
-      }
-    }).catch(error => {
-      console.error('🚨 AuthService: Erro ao carregar discovery document:', error);
+    this.oauthService.setupAutomaticSilentRefresh();
+
+    this.oauthService.loadDiscoveryDocumentAndTryLogin().then(() => {
+      this.isAuthenticatedSubject.next(this.oauthService.hasValidAccessToken());
+      this.isReadySubject.next(true);
+    }).catch(() => {
       this.isAuthenticatedSubject.next(false);
+      this.isReadySubject.next(true);
     });
 
-    // Listen for token events
     this.oauthService.events.subscribe(event => {
-      console.log('🔔 OAuth Event:', event.type, event);
-      
-      switch(event.type) {
-        case 'discovery_document_loaded':
-          console.log('📋 Discovery document carregado com sucesso');
-          break;
+      switch (event.type) {
         case 'token_received':
-          console.log('🎉 Token recebido com sucesso!');
-          console.log('🎫 Novo token:', this.oauthService.getAccessToken().substring(0, 50) + '...');
           this.isAuthenticatedSubject.next(true);
           break;
         case 'token_expires':
-          console.log('⏰ Token expirado');
-          break;
+        case 'session_terminated':
+        case 'session_error':
+        case 'token_error':
+        case 'token_refresh_error':
         case 'logout':
-          console.log('👋 Logout realizado');
           this.isAuthenticatedSubject.next(false);
           break;
-        case 'token_error':
-          console.error('🚨 Erro no token:', event);
-          break;
-        case 'code_error':
-          console.error('🚨 Erro no código de autorização:', event);
-          break;
-        case 'discovery_document_load_error':
-          console.error('🚨 Erro ao carregar discovery document:', event);
-          break;
-        case 'jwks_load_error':
-          console.error('🚨 Erro ao carregar JWKS:', event);
-          break;
-        case 'invalid_nonce_in_state':
-          console.error('🚨 Nonce inválido no state:', event);
-          break;
-        case 'token_refresh_error':
-          console.error('🚨 Erro ao renovar token:', event);
-          break;
         default:
-          console.log('ℹ️ Evento OAuth:', event.type, event);
+          break;
       }
     });
   }
 
   login() {
-    console.log('🚀 AuthService: Iniciando fluxo de login (Authorization Code Flow)');
-    console.log('🌐 Redirecionando para:', this.authConfig.issuer);
     this.oauthService.initCodeFlow();
   }
 
   logout() {
-    console.log('🚪 AuthService: Iniciando logout');
+    // logOut() redirects the whole page to Keycloak's end-session endpoint, which then
+    // comes back to postLogoutRedirectUri — no router.navigate needed here.
     this.oauthService.logOut();
     this.isAuthenticatedSubject.next(false);
-    console.log('🔄 AuthService: Redirecionando para página de login');
-    this.router.navigate(['/login']);
   }
 
   get isAuthenticated(): boolean {
     return this.oauthService.hasValidAccessToken();
   }
 
+  get isReady(): boolean {
+    return this.isReadySubject.value;
+  }
+
   get accessToken(): string {
-    return this.oauthService.getAccessToken();
+    return this.oauthService.hasValidAccessToken() ? this.oauthService.getAccessToken() : '';
   }
 
   get userClaims(): any {

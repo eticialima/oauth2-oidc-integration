@@ -3,15 +3,18 @@ export const environment = {
 
   // Keycloak OAuth Configuration - Development
   keycloak: {
-    issuer: 'http://localhost:8080/realms/my-test-realm',
+    issuer: 'http://localhost:8080/realms/master',
     serverUrl: 'http://localhost:8080',
-    realm: 'my-test-realm',
+    realm: 'master',
     clientId: 'my-webapp-client',
     redirectUri: window.location.origin + '/callback',
+    // Without this, Keycloak ends the SSO session but strands the user on its own
+    // logout page instead of sending them back to the app.
+    postLogoutRedirectUri: window.location.origin + '/login',
     responseType: 'code',
     scope: 'openid profile email',
-    requireHttps: false, // Only for development
-    showDebugInformation: true
+    requireHttps: false,
+    showDebugInformation: false
   },
 
   // API Configuration - Development
@@ -27,7 +30,7 @@ export const environment = {
 
   // App Configuration
   app: {
-    name: 'Keycloak OAuth Demo',
+    name: 'Keycloak Login Demo',
     version: '1.0.0',
     environment: 'development'
   }

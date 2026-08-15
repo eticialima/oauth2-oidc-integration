@@ -1,133 +1,19 @@
-.login-container {
+.login-page {
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 20px;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background-color: #00458f,
 }
 
-.login-card {
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-  padding: 40px;
-  max-width: 450px;
+mat-card {
+  width: min(420px, 100%);
+}
+
+mat-card-actions button {
   width: 100%;
-  text-align: center;
-  animation: slideUp 0.6s ease-out;
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.login-header {
-  margin-bottom: 30px;
-  
-  h1 {
-    font-size: 2.2rem;
-    margin: 0 0 10px 0;
-    color: #333;
-    font-weight: 700;
-  }
-  
-  p {
-    color: #666;
-    font-size: 1.1rem;
-    margin: 0;
-  }
-}
-
-.login-content {
-  .login-info {
-    background: #f8f9fa;
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 30px;
-    
-    .info-item {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      margin-bottom: 12px;
-      font-size: 0.95rem;
-      color: #555;
-      
-      &:last-child {
-        margin-bottom: 0;
-      }
-      
-      .icon {
-        font-size: 1.2rem;
-        margin-right: 12px;
-        width: 24px;
-        text-align: center;
-      }
-    }
-  }
-  
-  .login-btn {
-    width: 100%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
-    border-radius: 12px;
-    padding: 16px 24px;
-    font-size: 1.1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
-    }
-    
-    &:active {
-      transform: translateY(0);
-    }
-    
-    .btn-icon {
-      font-size: 1.2rem;
-    }
-  }
-  
-  .login-footer {
-    margin-top: 20px;
-    
-    p {
-      color: #888;
-      font-size: 0.9rem;
-      margin: 0;
-      line-height: 1.4;
-    }
-  }
-}
-
-// Responsive design
-@media (max-width: 480px) {
-  .login-container {
-    padding: 10px;
-  }
-  
-  .login-card {
-    padding: 30px 20px;
-    
-    .login-header h1 {
-      font-size: 1.8rem;
-    }
-  }
+mat-card-footer {
+  padding: 16px;
 }

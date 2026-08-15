@@ -8,6 +8,7 @@ export const environment = {
     realm: 'production-realm',
     clientId: 'production-webapp-client',
     redirectUri: window.location.origin,
+    postLogoutRedirectUri: window.location.origin + '/login',
     responseType: 'code',
     scope: 'openid profile email',
     requireHttps: true, // Always true in production

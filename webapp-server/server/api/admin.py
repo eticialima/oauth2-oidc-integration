@@ -41,9 +41,3 @@ class AccessLogAdmin(admin.ModelAdmin):
             'fields': ('access_time', 'response_time_ms')
         })
     )
-
-
-# Customize admin site header and title
-admin.site.site_header = "📊 API Access Logs"
-admin.site.site_title = "Access Logs"
-admin.site.index_title = "API Access Monitoring"

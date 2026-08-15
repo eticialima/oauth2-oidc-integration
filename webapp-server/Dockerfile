@@ -20,14 +20,14 @@ COPY requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy project
-COPY . /app/
+COPY ./server /app/
 
 # Create volumes for static and media files
 RUN mkdir -p /vol/web/static
 RUN mkdir -p /vol/web/media
 
 # Create user to run the app
-RUN adduser --disabled-password --no-create-home django-user
+RUN adduser --disabled-password --no-create-home --gecos "" django-user
 
 # Make django-user owner of the vol directory
 RUN chown -R django-user:django-user /vol/

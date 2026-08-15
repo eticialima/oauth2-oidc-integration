@@ -1,34 +1,63 @@
-<div class="login-container">
-  <div class="login-card">
-    <div class="login-header">
-      <h1>🔐 Keycloak OAuth</h1>
-      <p>Faça login com sua conta Keycloak</p>
-    </div>
-    
-    <div class="login-content">
-      <div class="login-info">
-        <div class="info-item">
-          <span class="icon">🌐</span>
-          <span>Servidor: {{ environment.keycloak.serverUrl }}</span>
-        </div>
-        <div class="info-item">
-          <span class="icon">🏰</span>
-          <span>Realm: {{ environment.keycloak.realm }}</span>
-        </div>
-        <div class="info-item">
-          <span class="icon">📱</span>
-          <span>Client: {{ environment.keycloak.clientId }}</span>
-        </div>
-      </div>
-      
-      <button class="login-btn" (click)="login()">
-        <span class="btn-icon">🚀</span>
-        Entrar com Keycloak
-      </button>
-      
-      <div class="login-footer">
-        <p>Você será redirecionado para o Keycloak para autenticação</p>
-      </div>
-    </div>
-  </div>
+<div class="login-page">
+  @if (loggingIn) {
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <mat-progress-spinner
+          diameter="32"
+          mode="indeterminate">
+        </mat-progress-spinner>
+
+        <h2>Signing in</h2>
+        <p>Redirecting to Keycloak...</p>
+      </mat-card-content>
+    </mat-card>
+  } @else if (ready) {
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>lock</mat-icon>
+
+        <mat-card-title>Sign in</mat-card-title>
+
+        <mat-card-subtitle>
+          Use your Keycloak account to access the demo.
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <p>
+          <strong>Server:</strong>
+          {{ environment.keycloak.serverUrl }}
+        </p>
+
+        <p>
+          <strong>Realm:</strong>
+          {{ environment.keycloak.realm }}
+        </p>
+
+        <p>
+          <strong>Client:</strong>
+          {{ environment.keycloak.clientId }}
+        </p>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-flat-button (click)="login()">
+          <mat-icon>login</mat-icon>
+          Sign in with Keycloak
+        </button>
+      </mat-card-actions> 
+    </mat-card>
+  } @else {
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <mat-progress-spinner
+          diameter="32"
+          mode="indeterminate">
+        </mat-progress-spinner>
+
+        <h2>Sign in</h2>
+        <p>Checking your session...</p>
+      </mat-card-content>
+    </mat-card>
+  }
 </div>
